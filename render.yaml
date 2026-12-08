@@ -1,0 +1,30 @@
+# Render blueprint — https://render.com/docs/blueprint-spec
+# Deploy with: New > Blueprint > point at this repository.
+#
+# A single gunicorn worker is intentional: the LangGraph graph, the Chroma
+# policy index and the memory:// rate limiter all live in the process.
+services:
+  - type: web
+    name: college-helpdesk
+    runtime: python
+    plan: free
+    healthCheckPath: /healthz
+    buildCommand: pip install -r requirements.txt
+    # Seed the demo data the first time (ephemeral disk => fresh demo on each deploy).
+    startCommand: if [ ! -f instance/helpdesk.db ]; then python seed.py; fi; gunicorn -w 1 -k gthread --threads 8 --timeout 120 -b 0.0.0.0:$PORT app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.6
+      - key: SECRET_KEY
+        generateValue: true
+      # Leave OPENAI_API_KEY unset to demo the fallback path for free.
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        value: gpt-4o-mini
+      - key: AGENT_ASYNC
+        value: "1"
+      - key: AGENT_MAX_ITERATIONS
+        value: "2"
+      - key: RATELIMIT_COMPLAINT
+        value: 20/hour

@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Admin dashboard{% endblock %}
+{% block page_title %}Admin dashboard{% endblock %}
+{% block page_sub %}System-wide KPIs, AI quality and agent performance.{% endblock %}
+
+{% block content %}
+<div class="grid grid-4">
+  <article class="stat">
+    <span class="stat-label"><i data-lucide="layers"></i>Total complaints</span>
+    <div class="stat-value">{{ kpis.total }}</div>
+    <div class="stat-foot">{{ kpis.resolved }} resolved · {{ kpis.open }} open</div>
+  </article>
+  <article class="stat">
+    <span class="stat-label"><i data-lucide="timer"></i>Avg resolution</span>
+    <div class="stat-value">{{ kpis.avg_resolution_hours }}<span class="small muted"> h</span></div>
+    <div class="stat-foot">From submission to resolved</div>
+  </article>
+  <article class="stat">
+    <span class="stat-label"><i data-lucide="gauge"></i>Avg AI confidence</span>
+    <div class="stat-value">{{ (kpis.avg_confidence * 100)|round(0)|int }}<span class="small muted"> %</span></div>
+    <div class="stat-foot">Across all triaged complaints</div>
+  </article>
+  <article class="stat">
+    <span class="stat-label"><i data-lucide="star"></i>Avg rating</span>
+    <div class="stat-value">{{ kpis.avg_rating if kpis.avg_rating is not none else '—' }}</div>
+    <div class="stat-foot">Student feedback (1–5)</div>
+  </article>
+  <article class="stat">
+    <span class="stat-label"><i data-lucide="shield-alert"></i>Escalation rate</span>
+    <div class="stat-value">{{ kpis.escalation_rate }}<span class="small muted"> %</span></div>
+    <div class="stat-foot">Sensitive cases sent to humans</div>
+  </article>
+  <article class="stat">
+    <span class="stat-label"><i data-lucide="life-buoy"></i>Fallback rate</span>
+    <div class="stat-value">{{ kpis.fallback_rate }}<span class="small muted"> %</span></div>
+    <div class="stat-foot">Runs served by keyword rules</div>
+  </article>
+  <article class="stat">
+    <span class="stat-label"><i data-lucide="git-branch"></i>Agent runs</span>
+    <div class="stat-value">{{ kpis.runs }}</div>
+    <div class="stat-foot">Recorded graph executions</div>
+  </article>
+  <article class="stat">
+    <span class="stat-label"><i data-lucide="refresh-cw"></i>Avg retries</span>
+    <div class="stat-value">{{ kpis.avg_retries }}</div>
+    <div class="stat-foot">Critic-triggered re-drafts per run</div>
+  </article>
+</div>
+
+<h2 class="section-title"><i data-lucide="pie-chart"></i>Distribution</h2>
+<div class="grid grid-3">
+  <article class="card">
+    <div class="card-head"><div class="grow"><div class="card-title">By category</div></div></div>
+    <div class="chart-box"><canvas id="chart-category" data-chart="doughnut" role="img" aria-label="Complaints by category"></canvas></div>
+    <script type="application/json" id="chart-category-data">
+      {{ {"labels": category_counts | map(attribute="label") | list, "values": category_counts | map(attribute="value") | list} | tojson }}
+    </script>
+  </article>
+
+  <article class="card">
+    <div class="card-head"><div class="grow"><div class="card-title">By priority</div></div></div>
+    <div class="chart-box"><canvas id="chart-priority" data-chart="doughnut" role="img" aria-label="Complaints by priority"></canvas></div>
+    <script type="application/json" id="chart-priority-data">
+      {{ {"labels": priority_counts | map(attribute="label") | list,
+          "values": priority_counts | map(attribute="value") | list,
+          "colors": ["#ef4444", "#f59e0b", "#10b981"]} | tojson }}
+    </script>
+  </article>
+
+  <article class="card">
+    <div class="card-head"><div class="grow"><div class="card-title">Feedback ratings</div></div></div>
+    <div class="chart-box"><canvas id="chart-ratings" data-chart="bar" role="img" aria-label="Feedback rating distribution"></canvas></div>
+    <script type="application/json" id="chart-ratings-data">
+      {{ {"labels": rating_distribution | map(attribute="label") | list,
+          "legend": false,
+          "series": [{"label": "Ratings",
+                      "data": rating_distribution | map(attribute="value") | list,
+                      "color": "#4f46e5"}]} | tojson }}
+    </script>
+  </article>
+</div>
+
+<article class="card mt-4">
+  <div class="card-head">
+    <div class="grow">
+      <div class="card-title">Submitted vs resolved</div>
+      <div class="card-hint">Daily volume over the last {{ trend.labels | length }} days.</div>
+    </div>
+  </div>
+  <div class="chart-box"><canvas id="chart-trend" data-chart="line" role="img" aria-label="Complaints submitted and resolved over time"></canvas></div>
+  <script type="application/json" id="chart-trend-data">
+    {{ {"labels": trend.labels,
+        "series": [{"label": "Submitted", "data": trend.submitted, "color": "#4f46e5"},
+                   {"label": "Resolved", "data": trend.resolved, "color": "#10b981"}]} | tojson }}
+  </script>
+</article>
+
+<h2 class="section-title"><i data-lucide="activity"></i>Agent performance</h2>
+<article class="card">
+  {% if agent_table %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Agent</th><th>Calls</th><th>Avg latency</th><th>Fallbacks</th><th>Errors</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in agent_table %}
+        <tr>
+          <td class="strong">{{ row.agent }}</td>
+          <td>{{ row.calls }}</td>
+          <td>{{ row.avg_latency_ms }} ms</td>
+          <td>{% if row.fallbacks %}<span class="pill pill-warning">{{ row.fallbacks }}</span>{% else %}0{% endif %}</td>
+          <td>{% if row.errors %}<span class="pill pill-danger">{{ row.errors }}</span>{% else %}0{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint mb-0">Derived from the same trace entries the Agent Trace panel shows.</p>
+  {% else %}
+  <p class="muted small mb-0">No agent runs recorded yet. Submit a complaint to populate this table.</p>
+  {% endif %}
+</article>
+
+<h2 class="section-title"><i data-lucide="flask-conical"></i>Evaluation</h2>
+<article class="card">
+  {% if evaluation %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>{% for key in evaluation[0].keys() %}<th>{{ key | replace('_', ' ') | title }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for row in evaluation %}
+        <tr>{% for value in row.values() %}<td>{{ value }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint mb-0">Produced by <span class="mono">evaluation/evaluate.py</span> over the labelled test set.</p>
+  {% else %}
+  <p class="muted small mb-0">
+    No evaluation results yet. Run <span class="mono">python evaluation/evaluate.py</span> to compare
+    keyword-only, LLM-agent and fallback-agent modes.
+  </p>
+  {% endif %}
+</article>
+{% endblock %}

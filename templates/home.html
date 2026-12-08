@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Smart College Helpdesk — agentic AI complaint desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}" />
+</head>
+<body>
+  <header class="topbar" style="position:sticky">
+    <div class="flex-center">
+      <span class="brand-mark">CH</span>
+      <span>
+        <span class="brand-name" style="display:block">College Helpdesk</span>
+        <span class="brand-sub">Agentic AI desk</span>
+      </span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode"><i data-lucide="moon-star"></i></button>
+      {% if current_user.is_authenticated %}
+        <a class="btn btn-primary" href="{{ url_for('dashboard') }}">Go to dashboard</a>
+      {% else %}
+        <a class="btn btn-secondary" href="{{ url_for('login') }}">Sign in</a>
+        <a class="btn btn-primary" href="{{ url_for('register') }}">Get started</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="content" id="main" style="padding-block:var(--sp-7)">
+    <section class="card" style="padding:var(--sp-7);background:linear-gradient(150deg,#4f46e5 0%,#7c3aed 55%,#2563eb 100%);border:none;color:#fff">
+      <span class="pill pill-info">LangGraph · LangChain tools · RAG</span>
+      <h1 style="font-size:2.1rem;max-width:20ch;margin:var(--sp-4) 0 var(--sp-3)">
+        Complaints triaged, resolved and escalated by an agent team.
+      </h1>
+      <p style="color:rgba(255,255,255,.88);max-width:60ch">
+        A supervisor agent routes each complaint through triage, retrieval, drafting and self-critique.
+        Sensitive cases are handed to a human reviewer, and every step is recorded in an auditable agent trace.
+      </p>
+      <div class="chip-row mt-5">
+        <a class="btn btn-primary" style="background:#fff;color:#4338ca" href="{{ url_for('register') }}">Raise a complaint</a>
+        <a class="btn btn-ghost" style="color:#fff" href="{{ url_for('login') }}">Sign in</a>
+      </div>
+    </section>
+
+    <h2 class="section-title">How a complaint flows</h2>
+    <div class="grid grid-4">
+      <article class="card">
+        <span class="stat-label"><i data-lucide="inbox"></i>1 · Intake</span>
+        <p class="small mt-3 mb-0">The submission is saved first, then analysed in the background — an AI outage never loses a complaint.</p>
+      </article>
+      <article class="card">
+        <span class="stat-label"><i data-lucide="sparkles"></i>2 · Triage</span>
+        <p class="small mt-3 mb-0">Category, priority, sentiment and a calibrated confidence score, with the reasoning behind them.</p>
+      </article>
+      <article class="card">
+        <span class="stat-label"><i data-lucide="book-open"></i>3 · Resolve</span>
+        <p class="small mt-3 mb-0">Similar past cases and the relevant policy documents are retrieved as tools, then a reply is drafted.</p>
+      </article>
+      <article class="card">
+        <span class="stat-label"><i data-lucide="shield-check"></i>4 · Reflect &amp; escalate</span>
+        <p class="small mt-3 mb-0">A critic agent reviews tone and policy fit; the ethics agent routes sensitive cases to humans.</p>
+      </article>
+    </div>
+
+    <h2 class="section-title">Built for three roles</h2>
+    <div class="grid grid-3">
+      <article class="card">
+        <span class="stat-label"><i data-lucide="graduation-cap"></i>Students</span>
+        <h3 class="mt-3">Track every complaint</h3>
+        <p class="small muted mb-0">A status stepper from Submitted to Resolved, the AI-suggested steps, and a 5-star feedback form.</p>
+      </article>
+      <article class="card">
+        <span class="stat-label"><i data-lucide="clipboard-list"></i>Staff</span>
+        <h3 class="mt-3">Approve, edit, send</h3>
+        <p class="small muted mb-0">A department queue sorted by priority, with AI-drafted replies ready to edit, and a human-review queue.</p>
+      </article>
+      <article class="card">
+        <span class="stat-label"><i data-lucide="bar-chart-3"></i>Admins</span>
+        <h3 class="mt-3">See the system work</h3>
+        <p class="small muted mb-0">KPIs, charts, agent latency and the evaluation of LLM versus fallback modes.</p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="content">
+    <p class="tiny soft mb-0">Smart College Helpdesk · {{ current_year }} · Built with Flask, LangGraph and vanilla CSS.</p>
+  </footer>
+
+  <script src="https://unpkg.com/lucide@0.451.0/dist/umd/lucide.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

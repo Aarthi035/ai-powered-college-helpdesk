@@ -1,0 +1,17 @@
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.py[cod]
+instance
+.eval_tmp
+.pytest_cache
+.mypy_cache
+.env
+*.db
+*.sqlite
+*.sqlite3
+evaluation/results
+tests/__pycache__
+README.md

@@ -1,0 +1,20 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.pytest_cache/
+
+# --- Secrets: never commit the real .env (see .env.example) ---
+.env
+
+# --- Runtime artifacts (rebuilt on first run) ---
+instance/agent_checkpoints.sqlite*
+instance/chroma_kb/
+
+# --- OS / editors ---
+desktop.ini
+Thumbs.db
+.DS_Store
+.idea/
+.vscode/

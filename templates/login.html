@@ -1,0 +1,34 @@
+{% extends "auth_base.html" %}
+{% block title %}Sign in{% endblock %}
+
+{% block card %}
+  <h1 style="font-size:1.35rem">Welcome back</h1>
+  <p class="muted small">Sign in to raise complaints, follow their progress and read the AI-drafted resolution.</p>
+
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+    <div class="field">
+      <label class="label" for="username">Username</label>
+      <input class="input" id="username" name="username" type="text" autocomplete="username"
+             required autofocus placeholder="e.g. alice" />
+    </div>
+
+    <div class="field">
+      <label class="label" for="password">Password</label>
+      <input class="input" id="password" name="password" type="password" autocomplete="current-password"
+             required placeholder="••••••••" />
+    </div>
+
+    <button class="btn btn-primary btn-block" type="submit">
+      <i data-lucide="log-in"></i><span>Sign in</span>
+    </button>
+  </form>
+
+  <p class="auth-foot">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+  <hr class="divider" />
+  <div class="tiny muted">
+    <p class="mb-2"><span class="strong">Demo accounts</span> (from <span class="mono">seed.py</span>)</p>
+    <p class="mb-0">Student <span class="mono">alice / student123</span> · Staff <span class="mono">finance_staff1 / staff123</span> · Admin <span class="mono">admin / admin123</span></p>
+  </div>
+{% endblock %}

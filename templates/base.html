@@ -1,0 +1,137 @@
+{% set role = current_user.role if current_user.is_authenticated else 'guest' %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <meta name="description" content="Smart College Helpdesk — an agentic AI complaint desk for students, staff and administrators." />
+  <title>{% block title %}Smart College Helpdesk{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}" />
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">CH</span>
+        <span>
+          <span class="brand-name">College Helpdesk</span>
+          <span class="brand-sub">Agentic AI desk</span>
+        </span>
+      </div>
+
+      <nav class="nav">
+        {% if role == 'student' %}
+          <a class="nav-item {{ 'is-active' if request.endpoint == 'dashboard' }}" href="{{ url_for('dashboard') }}">
+            <i data-lucide="layout-dashboard"></i><span>My complaints</span>
+          </a>
+          <a class="nav-item {{ 'is-active' if request.endpoint == 'submit_complaint' }}" href="{{ url_for('submit_complaint') }}">
+            <i data-lucide="plus-circle"></i><span>New complaint</span>
+          </a>
+        {% elif role == 'staff' %}
+          <a class="nav-item {{ 'is-active' if request.endpoint == 'staff_dashboard' }}" href="{{ url_for('staff_dashboard') }}">
+            <i data-lucide="inbox"></i><span>My department queue</span>
+          </a>
+          <a class="nav-item {{ 'is-active' if request.endpoint == 'review_queue' }}" href="{{ url_for('review_queue') }}">
+            <i data-lucide="shield-alert"></i><span>Human review</span>
+          </a>
+        {% elif role == 'admin' %}
+          <span class="nav-section">Overview</span>
+          <a class="nav-item {{ 'is-active' if request.endpoint == 'admin_dashboard' }}" href="{{ url_for('admin_dashboard') }}">
+            <i data-lucide="bar-chart-3"></i><span>Dashboard</span>
+          </a>
+          <a class="nav-item {{ 'is-active' if request.endpoint == 'admin_users' }}" href="{{ url_for('admin_users') }}">
+            <i data-lucide="users"></i><span>Users &amp; staff</span>
+          </a>
+          <span class="nav-section">Operations</span>
+          <a class="nav-item {{ 'is-active' if request.endpoint == 'staff_dashboard' }}" href="{{ url_for('staff_dashboard') }}">
+            <i data-lucide="inbox"></i><span>Complaint queue</span>
+          </a>
+          <a class="nav-item {{ 'is-active' if request.endpoint == 'review_queue' }}" href="{{ url_for('review_queue') }}">
+            <i data-lucide="shield-alert"></i><span>Human review</span>
+            {% if unread_notifications %}<span class="nav-count" aria-hidden="true">{{ unread_notifications }}</span>{% endif %}
+          </a>
+        {% endif %}
+      </nav>
+
+      <div class="card-tight" style="border-top:1px solid var(--border);padding-top:var(--sp-4)">
+        <div class="flex-center mb-3">
+          <span class="avatar" aria-hidden="true">{{ current_user.initials }}</span>
+          <span class="grow" style="line-height:1.25">
+            <span class="small strong" style="display:block">{{ current_user.username }}</span>
+            <span class="tiny muted">{{ current_user.role|capitalize }}{% if current_user.department %} · {{ current_user.department }}{% endif %}</span>
+          </span>
+        </div>
+        <a class="btn btn-secondary btn-sm btn-block" href="{{ url_for('logout') }}">
+          <i data-lucide="log-out"></i><span>Sign out</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="scrim" data-nav-toggle aria-hidden="true"></div>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-toggle" type="button" data-nav-toggle aria-label="Open navigation">
+          <i data-lucide="menu"></i>
+        </button>
+        <div class="grow">
+          <div class="page-title">{% block page_title %}{% endblock %}</div>
+          <div class="page-sub">{% block page_sub %}{% endblock %}</div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode">
+            <i data-lucide="moon-star"></i>
+          </button>
+
+          <div class="dropdown">
+            <button class="icon-btn" type="button" data-notifications aria-haspopup="true" aria-expanded="false"
+                    aria-label="{{ unread_notifications }} unread notifications">
+              <i data-lucide="bell"></i>
+              {% if unread_notifications %}<span class="dot" aria-hidden="true"></span>{% endif %}
+            </button>
+            <div class="dropdown-panel" id="notification-panel" hidden>
+              <div class="empty" style="padding:var(--sp-5)"><p>Open to load notifications.</p></div>
+            </div>
+          </div>
+
+          <span class="user-chip">
+            <span class="avatar" aria-hidden="true">{{ current_user.initials }}</span>
+            <span class="who">
+              <span class="name">{{ current_user.username }}</span>
+              <span class="role">{{ current_user.role }}</span>
+            </span>
+          </span>
+        </div>
+      </header>
+
+      <main class="content" id="main">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  <script>
+    window.HELPDESK = {
+      csrfToken: {{ csrf_token()|tojson }},
+      flashes: {{ get_flashed_messages(with_categories=true)|tojson }},
+      urlNotifications: {{ url_for('api_notifications')|tojson }},
+      urlNotificationsRead: {{ url_for('api_notifications_read')|tojson }},
+      urlComplaint: {{ url_for('view_complaint', cid=0)|tojson }}
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@0.451.0/dist/umd/lucide.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

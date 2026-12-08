@@ -1,0 +1,95 @@
+{# Shared presentation macros.
+   Import with context so the macros can read the globals injected by
+   app.inject_globals (status_flow / status_labels / all_priorities). #}
+
+{% macro priority_pill(priority) -%}
+  {%- if priority -%}
+    <span class="pill pill-{{ priority|lower }}">{{ priority }}</span>
+  {%- else -%}
+    <span class="pill pill-neutral">Untriaged</span>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro mode_badge(mode) -%}
+  {%- if mode == 'fallback' -%}
+    <span class="pill pill-warning">Fallback rules</span>
+  {%- else -%}
+    <span class="pill pill-info">LLM</span>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro status_pill(status) -%}
+  <span class="pill pill-neutral">{{ status_labels.get(status, status) }}</span>
+{%- endmacro %}
+
+{% macro confidence_badge(complaint) -%}
+  {%- set pct = ((complaint.confidence or 0) * 100) | round(0) | int -%}
+  <span class="pill {{ 'pill-low' if pct >= 70 else ('pill-medium' if pct >= 50 else 'pill-high') }}">
+    Confidence {{ pct }}%
+  </span>
+{%- endmacro %}
+
+{% macro stepper(status) -%}
+  {%- set current = status_flow.index(status) if status in status_flow else 0 -%}
+  <div class="stepper" role="list" aria-label="Complaint progress">
+    {%- for step in status_flow -%}
+      {%- set index = loop.index0 -%}
+      {%- if not loop.first -%}
+        <span class="step-line {{ 'is-done' if index <= current }}" aria-hidden="true"></span>
+      {%- endif -%}
+      <span class="step {{ 'is-done' if index < current else ('is-current' if index == current) }}" role="listitem"
+            aria-current="{{ 'step' if index == current else 'false' }}">
+        <span class="step-dot" aria-hidden="true">{% if index < current %}✓{% else %}{{ loop.index }}{% endif %}</span>
+        <span>{{ status_labels.get(step, step) }}</span>
+      </span>
+    {%- endfor -%}
+  </div>
+{%- endmacro %}
+
+{% macro empty_state(icon, title, text) -%}
+  <div class="empty">
+    <i data-lucide="{{ icon }}"></i>
+    <h3>{{ title }}</h3>
+    <p>{{ text }}</p>
+  </div>
+{%- endmacro %}
+
+{% macro trace_panel(run, index) -%}
+  <details class="trace" {{ 'open' if index == 0 }}>
+    <summary>
+      <i data-lucide="git-branch"></i>
+      <span>Agent Trace · run {{ run.run_id }}</span>
+      {{ mode_badge(run.mode) }}
+      <span class="pill pill-neutral">{{ run.steps }} steps</span>
+      {% if run.latency %}<span class="pill pill-neutral">{{ run.latency|round(2) }}s</span>{% endif %}
+      {% if run.retries %}<span class="pill pill-warning">{{ run.retries }} retries</span>{% endif %}
+      {% if run.status != 'ok' %}<span class="pill pill-danger">{{ run.status }}</span>{% endif %}
+      <i data-lucide="chevron-down" class="chev"></i>
+    </summary>
+    <div class="trace-body">
+      {% if run.failure_reason %}
+      <div class="alert alert-warning mb-3">
+        <i data-lucide="alert-triangle"></i>
+        <span>LLM unavailable — fell back to keyword rules. Reason: <span class="mono">{{ run.failure_reason }}</span></span>
+      </div>
+      {% endif %}
+
+      {% for entry in run.trace %}
+      {% set status = entry.get('status', 'ok') %}
+      <div class="trace-row {{ 'is-error' if status == 'error' else ('is-fallback' if status == 'fallback') }}">
+        <span class="trace-step">{{ entry.get('step', '') }}</span>
+        <span class="trace-agent">{{ entry.get('agent', '') }}</span>
+        <span class="trace-detail">
+          {%- if entry.get('tool') %}<span class="mono">tool: {{ entry['tool'] }}</span> · {% endif -%}
+          {{ entry.get('detail', '') or '—' }}
+          {%- if entry.get('output') %} → <span class="mono">{{ entry['output'] }}</span>{% endif -%}
+        </span>
+        <span class="trace-time">
+          {%- if entry.get('latency') is not none %}{{ (entry['latency'] * 1000)|round(0)|int }} ms{% endif -%}
+          {%- if status != 'ok' %} · {{ status }}{% endif -%}
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+  </details>
+{%- endmacro %}

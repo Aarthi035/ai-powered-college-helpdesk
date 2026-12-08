@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% from "_macros.html" import priority_pill, mode_badge, stepper, status_pill, trace_panel, empty_state with context %}
+
+{% block title %}Complaint #{{ complaint.id }}{% endblock %}
+{% block page_title %}Complaint #{{ complaint.id }}{% endblock %}
+{% block page_sub %}{{ complaint.created_at.strftime('%d %b %Y, %H:%M') if complaint.created_at }}{% endblock %}
+
+{% block content %}
+{% set confidence_pct = ((complaint.confidence or 0) * 100)|round(0)|int %}
+{% set panels = runs if runs else ([{
+  'run_id': 'local', 'mode': complaint.mode or 'llm', 'steps': (complaint.agent_trace or [])|length,
+  'latency': None, 'retries': 0, 'status': 'ok', 'failure_reason': None,
+  'trace': complaint.agent_trace or []
+}] if complaint.agent_trace else []) %}
+
+<section class="flex-between wrap mb-4">
+  <div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('dashboard') if current_user.is_student else (url_for('staff_dashboard') if current_user.is_staff else url_for('admin_dashboard')) }}">
+      <i data-lucide="arrow-left"></i><span>Back</span>
+    </a>
+    <div class="chip-row mt-3">
+      {{ priority_pill(complaint.priority) }}
+      {{ status_pill(complaint.status) }}
+      {% if complaint.category %}<span class="pill pill-info">{{ complaint.category }}</span>{% endif %}
+      {% if complaint.mode %}{{ mode_badge(complaint.mode) }}{% endif %}
+      {% if complaint.needs_human %}<span class="pill pill-danger"><i data-lucide="shield-alert"></i>Escalated to a human</span>{% endif %}
+      {% if complaint.needs_review %}<span class="pill pill-warning">Needs staff review</span>{% endif %}
+      {% if complaint.human_approved %}<span class="pill pill-success"><i data-lucide="badge-check"></i>Human approved</span>{% endif %}
+    </div>
+  </div>
+
+  {% if current_user.is_student and complaint.status == 'resolved' and not complaint.feedback %}
+  <a class="btn btn-primary" href="{{ url_for('leave_feedback', complaint_id=complaint.id) }}">
+    <i data-lucide="star"></i><span>Leave feedback</span>
+  </a>
+  {% endif %}
+</section>
+
+{% if analyzing %}
+<div class="card mb-4" data-analyzing-for="{{ url_for('api_analysis_status', cid=complaint.id) }}">
+  <div class="analyzing">
+    <div class="analyzing-head">
+      <span>AI is analysing your complaint — triage, retrieval, drafting and self-critique…</span>
+      <span class="spinner" aria-hidden="true"></span>
+    </div>
+    <div class="skeleton line w60"></div>
+    <div class="skeleton line w40"></div>
+    <div class="skeleton block"></div>
+    <p class="tiny muted mb-0">This page refreshes automatically when the agent run finishes.</p>
+  </div>
+</div>
+{% endif %}
+
+<div class="grid grid-sidebar">
+  <div>
+    <article class="card">
+      <div class="card-head">
+        <i data-lucide="file-text"></i>
+        <div class="grow"><div class="card-title">Your complaint</div></div>
+        <span class="card-hint">{{ complaint.content|length }} characters</span>
+      </div>
+      <div class="long-text">{{ complaint.content }}</div>
+    </article>
+
+    {% if complaint.draft_reply %}
+    <article class="card">
+      <div class="card-head">
+        <i data-lucide="sparkles"></i>
+        <div class="grow">
+          <div class="card-title">AI-drafted reply</div>
+          <div class="card-hint">Generated from similar cases and the matching policy documents.</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" type="button" data-copy="ai-draft">
+          <i data-lucide="copy"></i><span>Copy</span>
+        </button>
+      </div>
+      <textarea class="textarea" id="ai-draft" readonly rows="8">{{ complaint.draft_reply }}</textarea>
+    </article>
+    {% endif %}
+
+    <article class="card">
+      <div class="card-head">
+        <i data-lucide="message-square"></i>
+        <div class="grow"><div class="card-title">Conversation</div></div>
+      </div>
+      {% if complaint.response %}
+      <div class="long-text">{{ complaint.response }}</div>
+      <div class="meta">
+        <span><i data-lucide="user-round"></i> {{ complaint.staff.username if complaint.staff else 'Helpdesk' }}</span>
+        <span><i data-lucide="clock"></i> {{ complaint.updated_at.strftime('%d %b %Y, %H:%M') if complaint.updated_at }}</span>
+      </div>
+      {% elif complaint.needs_human %}
+      <div class="alert alert-danger mb-0">
+        <i data-lucide="shield-alert"></i>
+        <span>This case was flagged as sensitive, so no automatic reply is sent. A staff member will respond personally.</span>
+      </div>
+      {% else %}
+      <p class="muted small mb-0">No reply has been sent yet. Staff will pick this up from their department queue.</p>
+      {% endif %}
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <i data-lucide="waypoints"></i>
+        <div class="grow"><div class="card-title">Progress</div></div>
+      </div>
+      {{ stepper(complaint.status) }}
+
+      <hr class="divider" />
+
+      <ol class="timeline">
+        {% for step in status_flow %}
+        {% set index = loop.index0 %}
+        <li class="{{ 'is-done' if index < complaint.status_index else ('is-current' if index == complaint.status_index) }}">
+          <div class="t-title">{{ status_labels.get(step, step) }}</div>
+          <div class="t-meta">
+            {% if step == 'submitted' and complaint.created_at %}
+              {{ complaint.created_at.strftime('%d %b %Y, %H:%M') }}
+            {% elif step == 'resolved' and complaint.resolved_at %}
+              {{ complaint.resolved_at.strftime('%d %b %Y, %H:%M') }}
+            {% elif index <= complaint.status_index %}
+              Completed
+            {% else %}
+              Pending
+            {% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+    </article>
+  </div>
+
+  <aside>
+    <article class="card">
+      <div class="card-head">
+        <i data-lucide="info"></i>
+        <div class="grow"><div class="card-title">Details</div></div>
+      </div>
+
+      <div class="mb-4">
+        <div class="flex-between mb-2">
+          <span class="small muted">AI confidence</span>
+          <span class="small strong">{{ confidence_pct }}%</span>
+        </div>
+        <div class="bar" role="img" aria-label="AI confidence {{ confidence_pct }} percent">
+          <div class="bar-fill {{ 'is-low' if confidence_pct < 50 else ('is-mid' if confidence_pct < 70 else '') }}"
+               style="width: {{ confidence_pct }}%"></div>
+        </div>
+      </div>
+
+      <dl class="kv">
+        <dt>Student</dt><dd>{{ complaint.student.username if complaint.student else '—' }}</dd>
+        <dt>Department</dt><dd>{{ complaint.department or complaint.category or '—' }}</dd>
+        <dt>Assigned to</dt><dd>{{ complaint.staff.username if complaint.staff else 'Unassigned' }}</dd>
+        <dt>Sentiment</dt>
+        <dd>
+          {% if complaint.sentiment %}
+            <span class="pill {{ 'pill-danger' if complaint.sentiment|lower == 'negative' else ('pill-success' if complaint.sentiment|lower == 'positive' else 'pill-neutral') }}">{{ complaint.sentiment }}</span>
+          {% else %}—{% endif %}
+        </dd>
+        <dt>Handled by</dt><dd>{{ 'Human reviewer' if complaint.needs_human else ('LLM agent' if complaint.mode != 'fallback' else 'Fallback rules') }}</dd>
+        <dt>Created</dt><dd>{{ complaint.created_at.strftime('%d %b %H:%M') if complaint.created_at }}</dd>
+        <dt>Updated</dt><dd>{{ complaint.updated_at.strftime('%d %b %H:%M') if complaint.updated_at }}</dd>
+        <dt>Resolved</dt><dd>{{ complaint.resolved_at.strftime('%d %b %H:%M') if complaint.resolved_at else '—' }}</dd>
+      </dl>
+
+      {% if complaint.ai_reasoning %}
+      <hr class="divider" />
+      <div class="tiny muted">AI reasoning</div>
+      <p class="small mb-0">{{ complaint.ai_reasoning }}</p>
+      {% endif %}
+    </article>
+
+    {% if complaint.feedback %}
+    <article class="card">
+      <div class="card-head">
+        <i data-lucide="star"></i>
+        <div class="grow"><div class="card-title">Your rating</div></div>
+      </div>
+      <div class="stars is-readonly" aria-label="{{ complaint.feedback.rating }} out of 5">
+        {% for _ in range(5) %}
+        <span class="star {{ 'is-on' if loop.index <= complaint.feedback.rating }}"><i data-lucide="star"></i></span>
+        {% endfor %}
+      </div>
+      {% if complaint.feedback.comments %}<p class="small mt-3 mb-0">{{ complaint.feedback.comments }}</p>{% endif %}
+    </article>
+    {% endif %}
+
+    <article class="card">
+      <div class="card-head">
+        <i data-lucide="git-branch"></i>
+        <div class="grow">
+          <div class="card-title">Agent Trace</div>
+          <div class="card-hint">Every agent step, tool call and decision — the audit trail.</div>
+        </div>
+      </div>
+
+      {% if panels %}
+        <div class="grid" style="gap:var(--sp-3)">
+          {% for run in panels %}{{ trace_panel(run, loop.index0) }}{% endfor %}
+        </div>
+      {% else %}
+        {{ empty_state('git-branch', 'No agent run yet', 'The trace appears here as soon as the pipeline finishes.') }}
+      {% endif %}
+    </article>
+  </aside>
+</div>
+{% endblock %}

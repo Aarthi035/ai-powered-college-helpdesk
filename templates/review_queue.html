@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_macros.html" import priority_pill, mode_badge, status_pill, empty_state with context %}
+
+{% block title %}Human review{% endblock %}
+{% block page_title %}Human review queue{% endblock %}
+{% block page_sub %}Sensitive cases and fallback-mode complaints that need a person to look at them.{% endblock %}
+
+{% block content %}
+<div class="alert alert-info">
+  <i data-lucide="shield-check"></i>
+  <div>
+    <span class="strong">Why you are seeing this:</span>
+    the ethics agent escalates harassment, ragging, mental-health, discrimination and safety cases —
+    it never auto-replies to those. Fallback-mode complaints (AI unavailable) also land here so you can verify the keyword classification.
+  </div>
+</div>
+
+{% if queue %}
+<div class="grid" style="gap:var(--sp-4)">
+  {% for complaint in queue %}
+  <article class="card">
+    <div class="list-item-top">
+      <a class="strong" href="{{ url_for('view_complaint', cid=complaint.id) }}">#{{ complaint.id }}</a>
+      {{ priority_pill(complaint.priority) }}
+      {{ status_pill(complaint.status) }}
+      {% if complaint.category %}<span class="pill pill-neutral">{{ complaint.category }}</span>{% endif %}
+      {% if complaint.needs_human %}<span class="pill pill-danger"><i data-lucide="shield-alert"></i>Sensitive — human required</span>{% endif %}
+      {% if complaint.needs_review %}<span class="pill pill-warning"><i data-lucide="eye"></i>Verify fallback result</span>{% endif %}
+      <span class="grow"></span>
+      {{ mode_badge(complaint.mode) }}
+    </div>
+
+    <p class="excerpt">{{ complaint.content }}</p>
+
+    <div class="meta">
+      <span><i data-lucide="user-round"></i> {{ complaint.student.username if complaint.student else 'Unknown student' }}</span>
+      <span><i data-lucide="clock"></i> {{ complaint.created_at.strftime('%d %b %Y, %H:%M') if complaint.created_at }}</span>
+      <span>Confidence {{ ((complaint.confidence or 0) * 100)|round(0)|int }}%</span>
+      {% if complaint.sentiment %}<span>Sentiment: {{ complaint.sentiment }}</span>{% endif %}
+    </div>
+
+    {% if complaint.ai_reasoning %}
+    <div class="card-tight mt-4" style="background:var(--surface-2);border-radius:var(--radius)">
+      <div class="tiny muted mb-2"><i data-lucide="brain"></i> Agent reasoning</div>
+      <p class="small mb-0">{{ complaint.ai_reasoning }}</p>
+    </div>
+    {% endif %}
+
+    <form class="mt-4" method="post" action="{{ url_for('review_decision', cid=complaint.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <label class="label" for="reply-{{ complaint.id }}">Reply to send (edit freely, or leave the AI draft)</label>
+      <textarea class="textarea" id="reply-{{ complaint.id }}" name="reply" rows="6" style="min-height:130px">{{ complaint.response or complaint.draft_reply or '' }}</textarea>
+
+      <div class="chip-row mt-3">
+        <button class="btn btn-success" type="submit" name="decision" value="approve">
+          <i data-lucide="check"></i><span>Approve &amp; send</span>
+        </button>
+        <button class="btn btn-secondary" type="submit" name="decision" value="edit">
+          <i data-lucide="pencil"></i><span>Send my edited reply</span>
+        </button>
+        <button class="btn btn-danger" type="submit" name="decision" value="reject">
+          <i data-lucide="x"></i><span>Reject &amp; ask for details</span>
+        </button>
+        <a class="btn btn-ghost" href="{{ url_for('view_complaint', cid=complaint.id) }}">
+          <i data-lucide="git-branch"></i><span>Agent trace</span>
+        </a>
+      </div>
+      <p class="hint">Approving takes the case out of the human queue and notifies the student.</p>
+    </form>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  {{ empty_state('shield-check', 'Nothing needs a human', 'No escalated or low-confidence complaints are waiting. Sensitive cases will appear here automatically.') }}
+</div>
+{% endif %}
+{% endblock %}

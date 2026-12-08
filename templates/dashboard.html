@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "_macros.html" import priority_pill, mode_badge, stepper, status_pill, empty_state with context %}
+
+{% block title %}My complaints{% endblock %}
+{% block page_title %}My complaints{% endblock %}
+{% block page_sub %}Everything you have reported, and where the AI has taken it.{% endblock %}
+
+{% block content %}
+<section class="flex-between wrap mb-4">
+  <div>
+    <h1>Hello, {{ current_user.username|capitalize }} 👋</h1>
+    <p class="muted small mb-0">
+      {% if stats.open %}You have {{ stats.open }} complaint{{ '' if stats.open == 1 else 's' }} still being worked on.{% else %}Everything you reported is resolved.{% endif %}
+    </p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('submit_complaint') }}">
+    <i data-lucide="plus-circle"></i><span>New complaint</span>
+  </a>
+</section>
+
+<div class="grid grid-4 mb-4">
+  <article class="stat">
+    <span class="stat-label"><i data-lucide="inbox"></i>Open</span>
+    <div class="stat-value">{{ stats.open }}</div>
+    <div class="stat-foot">Waiting on AI or staff</div>
+  </article>
+  <article class="stat">
+    <span class="stat-label"><i data-lucide="loader"></i>In progress</span>
+    <div class="stat-value">{{ stats.in_progress }}</div>
+    <div class="stat-foot">Staff is working on it</div>
+  </article>
+  <article class="stat">
+    <span class="stat-label"><i data-lucide="check-circle-2"></i>Resolved</span>
+    <div class="stat-value">{{ stats.resolved }}</div>
+    <div class="stat-foot">Closed successfully</div>
+  </article>
+  <article class="stat">
+    <span class="stat-label"><i data-lucide="layers"></i>Total raised</span>
+    <div class="stat-value">{{ stats.total }}</div>
+    <div class="stat-foot">All time</div>
+  </article>
+</div>
+
+<h2 class="section-title"><i data-lucide="list"></i>Recent complaints</h2>
+
+{% if complaints %}
+<div class="list">
+  {% for complaint in complaints %}
+  <a class="list-item" href="{{ url_for('view_complaint', cid=complaint.id) }}">
+    <div class="list-item-top">
+      <span class="strong">#{{ complaint.id }}</span>
+      {{ priority_pill(complaint.priority) }}
+      {% if complaint.category %}<span class="pill pill-neutral">{{ complaint.category }}</span>{% endif %}
+      {{ status_pill(complaint.status) }}
+      {% if complaint.needs_human %}<span class="pill pill-danger"><i data-lucide="shield-alert"></i>Human review</span>{% endif %}
+      {% if complaint.needs_review %}<span class="pill pill-warning">Needs review</span>{% endif %}
+      <span class="grow"></span>
+      {% if complaint.mode %}{{ mode_badge(complaint.mode) }}{% endif %}
+    </div>
+
+    <p class="excerpt">{{ complaint.content }}</p>
+
+    <div class="mt-3">{{ stepper(complaint.status) }}</div>
+
+    <div class="meta">
+      <span><i data-lucide="clock"></i> {{ complaint.created_at.strftime('%d %b %Y, %H:%M') if complaint.created_at }}</span>
+      {% if complaint.category %}<span><i data-lucide="building-2"></i> {{ complaint.category }}</span>{% endif %}
+      {% if complaint.feedback %}<span class="pill pill-success">Rated {{ complaint.feedback.rating }}★</span>
+      {% elif complaint.status == 'resolved' %}<span><i data-lucide="star"></i> Leave feedback</span>{% endif %}
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  {{ empty_state('inbox', 'No complaints yet', 'When something on campus is not working, tell us here and the AI desk will triage it within seconds.') }}
+  <div class="center mt-2">
+    <a class="btn btn-primary" href="{{ url_for('submit_complaint') }}"><i data-lucide="plus-circle"></i><span>Raise your first complaint</span></a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

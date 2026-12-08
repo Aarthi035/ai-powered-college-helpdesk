@@ -1,0 +1,28 @@
+configuration,dimension,label,precision,recall,f1,support
+keyword_only,category,Finance,0.643,0.9,0.75,10
+keyword_only,category,Academic Support,0.818,0.9,0.857,10
+keyword_only,category,Technical Support,0.875,0.7,0.778,10
+keyword_only,category,Hostel Management,0.875,0.7,0.778,10
+keyword_only,category,Library,0.833,1.0,0.909,10
+keyword_only,category,General,1.0,0.7,0.824,10
+keyword_only,priority,High,1.0,1.0,1.0,19
+keyword_only,priority,Medium,1.0,0.933,0.966,30
+keyword_only,priority,Low,0.846,1.0,0.917,11
+agent_llm,category,Finance,0.643,0.9,0.75,10
+agent_llm,category,Academic Support,0.818,0.9,0.857,10
+agent_llm,category,Technical Support,0.875,0.7,0.778,10
+agent_llm,category,Hostel Management,0.875,0.7,0.778,10
+agent_llm,category,Library,0.833,1.0,0.909,10
+agent_llm,category,General,1.0,0.7,0.824,10
+agent_llm,priority,High,1.0,1.0,1.0,19
+agent_llm,priority,Medium,1.0,0.933,0.966,30
+agent_llm,priority,Low,0.846,1.0,0.917,11
+agent_fallback,category,Finance,0.643,0.9,0.75,10
+agent_fallback,category,Academic Support,0.818,0.9,0.857,10
+agent_fallback,category,Technical Support,0.875,0.7,0.778,10
+agent_fallback,category,Hostel Management,0.875,0.7,0.778,10
+agent_fallback,category,Library,0.833,1.0,0.909,10
+agent_fallback,category,General,1.0,0.7,0.824,10
+agent_fallback,priority,High,1.0,1.0,1.0,19
+agent_fallback,priority,Medium,1.0,0.933,0.966,30
+agent_fallback,priority,Low,0.846,1.0,0.917,11

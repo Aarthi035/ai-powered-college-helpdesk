@@ -1,0 +1,69 @@
+{% set brand_title %}{% block brand_title %}An agentic helpdesk for campus life.{% endblock %}{% endset %}
+{% set brand_text %}{% block brand_text %}Triage, retrieval, drafting, self-critique and human escalation — handled by a LangGraph agent team, with a rule-based safety net.{% endblock %}{% endset %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <title>{% block title %}Sign in{% endblock %} · College Helpdesk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}" />
+</head>
+<body>
+  <div class="auth">
+    <aside class="auth-brand" aria-hidden="true">
+      <div class="flex-center">
+        <span class="brand-mark">CH</span>
+        <span>
+          <span class="brand-name" style="display:block;color:#fff">College Helpdesk</span>
+          <span class="brand-sub" style="color:rgba(255,255,255,.75)">Agentic AI desk</span>
+        </span>
+      </div>
+
+      <div>
+        <h1>{{ brand_title }}</h1>
+        <p>{{ brand_text }}</p>
+        <ul class="auth-points">
+          <li><i data-lucide="sparkles"></i><span>Triage agent classifies category, priority and sentiment with a confidence score.</span></li>
+          <li><i data-lucide="workflow"></i><span>Resolution agent retrieves similar cases and policy text before drafting a reply.</span></li>
+          <li><i data-lucide="shield-check"></i><span>Ethics agent escalates sensitive cases to a human — it never auto-replies.</span></li>
+        </ul>
+      </div>
+
+      <p class="tiny" style="color:rgba(255,255,255,.7);margin:0">Runs on LangGraph · LangChain tools · Pydantic validation · keyword fallback</p>
+    </aside>
+
+    <main class="auth-panel">
+      <div class="auth-card">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, message in messages %}
+          <div class="alert alert-{{ 'danger' if category == 'error' else ('success' if category == 'success' else 'info') }}" role="alert">
+            <i data-lucide="{{ 'alert-circle' if category == 'error' else ('check-circle-2' if category == 'success' else 'info') }}"></i>
+            <span>{{ message }}</span>
+          </div>
+          {% endfor %}
+        {% endwith %}
+
+        {% block card %}{% endblock %}
+      </div>
+    </main>
+  </div>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  <script>
+    window.HELPDESK = {
+      csrfToken: {{ csrf_token()|tojson }},
+      flashes: [],
+      urlNotifications: "",
+      urlNotificationsRead: "",
+      urlComplaint: ""
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@0.451.0/dist/umd/lucide.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

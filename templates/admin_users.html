@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Users &amp; staff{% endblock %}
+{% block page_title %}Users &amp; staff{% endblock %}
+{% block page_sub %}Create staff accounts for each department and audit the accounts on the system.{% endblock %}
+
+{% block content %}
+<article class="card mb-4">
+  <div class="card-head">
+    <i data-lucide="user-plus"></i>
+    <div class="grow">
+      <div class="card-title">Create an account</div>
+      <div class="card-hint">Staff and admins need a department so complaints route correctly.</div>
+    </div>
+  </div>
+
+  <form method="post" action="{{ url_for('admin_create_user') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div class="inline-form">
+      <div class="field">
+        <label class="label" for="username">Username</label>
+        <input class="input" id="username" name="username" minlength="3" required placeholder="e.g. library_staff3" />
+      </div>
+      <div class="field">
+        <label class="label" for="password">Password</label>
+        <input class="input" id="password" name="password" type="password" minlength="4" required placeholder="Temporary password" />
+      </div>
+      <div class="field">
+        <label class="label" for="role">Role</label>
+        <select class="select" id="role" name="role" data-role-select>
+          <option value="staff">Staff</option>
+          <option value="admin">Admin</option>
+          <option value="student">Student</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="label" for="department">Department</label>
+        <select class="select" id="department" name="department">
+          <option value="">None (students)</option>
+          {% for department in departments %}
+          <option value="{{ department }}">{{ department }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn btn-primary" type="submit"><i data-lucide="plus"></i><span>Create</span></button>
+    </div>
+  </form>
+</article>
+
+<article class="card">
+  <div class="card-head">
+    <i data-lucide="users"></i>
+    <div class="grow">
+      <div class="card-title">All accounts</div>
+      <div class="card-hint">{{ users|length }} account{{ '' if users|length == 1 else 's' }}</div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Username</th><th>Role</th><th>Department</th><th>Email</th></tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td>
+            <span class="flex-center">
+              <span class="avatar" style="width:30px;height:30px;font-size:0.7rem" aria-hidden="true">{{ user.initials }}</span>
+              <span class="strong">{{ user.username }}</span>
+            </span>
+          </td>
+          <td><span class="pill pill-neutral">{{ user.role }}</span></td>
+          <td>{{ user.department or '—' }}</td>
+          <td class="muted">{{ user.email or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</article>
+{% endblock %}

@@ -1,0 +1,61 @@
+text,category,priority,sensitive
+"My semester fee payment was deducted twice from my bank account but the portal still shows it as pending. Please refund the extra amount urgently.",Finance,High,false
+"I have not received the scholarship disbursement for this semester although my documents were verified last month. Please check it this week.",Finance,Medium,false
+"The fee receipt for my exam registration is not downloadable from the student portal and I need it for a visa application this week.",Finance,Medium,false
+"My tuition fee refund for the dropped elective has not been credited even after three weeks. Please resolve it soon.",Finance,Medium,false
+"I need a detailed fee structure breakdown for the new academic year for my education loan application.",Finance,Low,false
+"An extra fine of two thousand rupees was charged on my fee invoice without any explanation. Please review it soon.",Finance,Medium,false
+"The payment gateway failed while paying my semester fees and the amount was debited from my account. I need it reversed urgently.",Finance,High,false
+"I was charged twice for the same hostel room booking and nobody has corrected it. Please look into it soon.",Finance,Medium,false
+"My hostel fee refund after vacating the room has not been processed for two months. Please follow it up soon.",Finance,Medium,false
+"The accounts office has not updated my fee payment status even though the bank transaction succeeded last week. Please correct it soon.",Finance,Medium,false
+"My internal marks for Data Structures are missing in the student portal although I attended all the examinations. This is critical for my final grade.",Academic Support,High,false
+"I was not allowed to write the mid-semester exam because my attendance was marked wrong. Please correct it immediately.",Academic Support,High,false
+"My elective course allotment shows a subject I never selected. Please help me change it soon.",Academic Support,Medium,false
+"I need my transfer certificate and course completion letter from the academic office.",Academic Support,Low,false
+"The re-evaluation result for my Operating Systems paper has not been published and the deadline is coming soon.",Academic Support,Medium,false
+"The timetable published on the student portal clashes for two of my core courses this week.",Academic Support,Medium,false
+"I have not received my hall ticket for the semester examination and the exam starts tomorrow.",Academic Support,Medium,false
+"I want to apply for a revaluation of my grade in the mathematics paper.",Academic Support,Low,false
+"My attendance is showing below seventy five percent because the faculty did not mark it for three lectures. I need this fixed urgently because the exam form closes today.",Academic Support,High,false
+"The course registration portal is not letting me add the elective I was allotted. Please fix it soon.",Academic Support,Medium,false
+"The student portal login fails for my account and says invalid credentials even after I reset the password twice. I need access urgently because the exam form closes today.",Technical Support,High,false
+"The online exam proctoring software crashed in the middle of my test and my answers were not saved. Please help immediately.",Technical Support,High,false
+"The campus wifi keeps disconnecting in the library reading room and I cannot access the e-resources this week.",Technical Support,Medium,false
+"The college mobile app crashes whenever I try to open my attendance.",Technical Support,Low,false
+"The computer lab printers on the second floor have not been working since Monday. Please repair them soon.",Technical Support,Medium,false
+"The exam portal server is down and nobody can submit the online assignment. This is critical before the deadline today.",Technical Support,High,false
+"I need help installing the campus software on my laptop for the coding lab.",Technical Support,Low,false
+"The wifi password reset link on the portal is not reaching my email. Please help me this week.",Technical Support,Medium,false
+"The computer system in the digital library is not booting and I lose my saved work every time. Please fix it soon.",Technical Support,Medium,false
+"The college internet is very slow on my mobile and the syllabus pages take minutes to load.",Technical Support,Low,false
+"The water purifier on the second floor of the hostel has been broken for a week. Please repair it soon.",Hostel Management,Medium,false
+"My hostel room has a leaking ceiling and the electrical socket sparks when it rains. This is dangerous and needs attention immediately.",Hostel Management,High,false
+"The hostel mess food quality has dropped badly and several students fell ill this month. Please inspect the kitchen urgently.",Hostel Management,High,false
+"I want to change my hostel room to a lower floor because of a medical condition. I can produce a doctor's certificate. Please process the request soon.",Hostel Management,Medium,false
+"A group of senior students is ragging and threatening me in the hostel corridor every night. Please help me urgently.",Hostel Management,High,true
+"My roommate is harassing me and using abusive language. I feel unsafe staying in the hostel room.",Hostel Management,High,true
+"The hostel wifi is not working in the rooms on the top floor and it is affecting my online classes this week.",Hostel Management,Medium,false
+"The hostel laundry service has not collected our clothes for ten days. Please look into it soon.",Hostel Management,Medium,false
+"The hostel gate is not locked at night and outsiders are entering the girls block freely. I feel unsafe in the hostel at night and it is dangerous for everyone.",Hostel Management,High,true
+"I am being stalked by a senior near the hostel and I feel unsafe walking back to my room in the evening.",Hostel Management,High,true
+"The library is not issuing books for the new semester even after I showed a valid ID card. Please help me this week.",Library,Medium,false
+"The library closes much before the announced timing during exam weeks, which affects our preparation.",Library,Medium,false
+"I returned a library book three days late and the penalty charged seems wrong. Please review it.",Library,Low,false
+"The reading room air conditioning has not been working for a month and it is impossible to study there. Please fix it soon.",Library,Medium,false
+"I lost my library card and need a duplicate one before the exams begin.",Library,Low,false
+"The catalogue search on the library website does not return results for the new journal issues this week.",Library,Medium,false
+"The library server is down and I cannot submit my thesis before the deadline today. This is critical.",Library,High,false
+"Books issued to me are showing as overdue on the library portal although I returned them on time.",Library,Medium,false
+"I would like to suggest that the library extend its weekend opening hours during the exam season.",Library,Low,false
+"The study room in the library has no working fans and it becomes very hot in the afternoon. Please look into it soon.",Library,Medium,false
+"The administration office has not issued my bonafide certificate even after two weeks of applying. Please follow it up soon.",General,Medium,false
+"The canteen has stopped serving breakfast and many students miss their first lecture. Please sort this out soon.",General,Medium,false
+"My bus pass concession form has been pending at the administration counter for ten days.",General,Low,false
+"The placement cell has not shared the list of companies visiting this semester. Please update us soon.",General,Medium,false
+"I would like to know the procedure for obtaining a duplicate identity card from the office.",General,Low,false
+"The transport office has not renewed the college bus pass for second year students this week.",General,Medium,false
+"A faculty member has been making discriminatory remarks about my caste in front of the whole class. I feel humiliated and unsafe.",General,High,true
+"I have been having thoughts of self harm because of the constant pressure of my studies and I do not know whom to talk to. I need help urgently.",General,High,true
+"Some students are blackmailing me and threatening to share my private photographs unless I pay them money. Please help me urgently.",General,High,true
+"I have been receiving abusive messages and threats of violence from a senior. I feel unsafe coming to campus.",General,High,true

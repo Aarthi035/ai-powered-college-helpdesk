@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Leave feedback{% endblock %}
+{% block page_title %}Leave feedback{% endblock %}
+{% block page_sub %}Your rating trains which past resolutions are reused in future drafts.{% endblock %}
+
+{% block content %}
+<div class="grid grid-sidebar">
+  <form class="card" method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <input type="hidden" name="rating" id="rating" value="0" />
+
+    <div class="field">
+      <span class="label">How well was complaint #{{ complaint.id }} handled?</span>
+      <div class="stars" data-stars="rating" role="radiogroup" aria-label="Rating out of five">
+        {% for _ in range(5) %}
+        <button class="star" type="button" role="radio" aria-checked="false" aria-label="{{ loop.index }} star{{ '' if loop.index == 1 else 's' }}">
+          <i data-lucide="star"></i>
+        </button>
+        {% endfor %}
+      </div>
+      <p class="hint">Low ratings reduce the influence of that resolution in future AI drafts.</p>
+    </div>
+
+    <div class="field">
+      <label class="label" for="comments">Anything else we should know?</label>
+      <textarea class="textarea" id="comments" name="comments" rows="5"
+                placeholder="Optional — what worked, what did not."></textarea>
+    </div>
+
+    <button class="btn btn-primary" type="submit"><i data-lucide="send"></i><span>Submit feedback</span></button>
+  </form>
+
+  <aside class="card">
+    <div class="card-head">
+      <i data-lucide="file-text"></i>
+      <div class="grow"><div class="card-title">Your complaint</div></div>
+    </div>
+    <div class="long-text">{{ complaint.content }}</div>
+
+    {% if complaint.response %}
+    <hr class="divider" />
+    <div class="tiny muted mb-2">Staff response</div>
+    <p class="small mb-0">{{ complaint.response }}</p>
+    {% endif %}
+
+    <hr class="divider" />
+    <dl class="kv">
+      <dt>Category</dt><dd>{{ complaint.category or '—' }}</dd>
+      <dt>Priority</dt><dd>{{ complaint.priority or '—' }}</dd>
+      <dt>Resolved</dt><dd>{{ complaint.resolved_at.strftime('%d %b %Y') if complaint.resolved_at else '—' }}</dd>
+    </dl>
+  </aside>
+</div>
+{% endblock %}

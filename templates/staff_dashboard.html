@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% from "_macros.html" import priority_pill, mode_badge, status_pill, empty_state with context %}
+
+{% block title %}Department queue{% endblock %}
+{% block page_title %}Department queue{% endblock %}
+{% block page_sub %}Sorted by priority — High first. Approve the AI draft or write your own reply.{% endblock %}
+
+{% block content %}
+<form class="card card-tight mb-4" method="get" action="{{ url_for('staff_dashboard') }}">
+  <div class="inline-form">
+    {% if current_user.is_admin %}
+    <div class="field">
+      <label class="label" for="department">Department</label>
+      <select class="select" id="department" name="department">
+        <option value="">All departments</option>
+        {% for department in departments %}
+        <option value="{{ department }}" {{ 'selected' if filters.department == department }}>{{ department }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+
+    <div class="field">
+      <label class="label" for="priority">Priority</label>
+      <select class="select" id="priority" name="priority">
+        <option value="">Any priority</option>
+        {% for priority in all_priorities %}
+        <option value="{{ priority }}" {{ 'selected' if filters.priority == priority }}>{{ priority }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="label" for="status">Status</label>
+      <select class="select" id="status" name="status">
+        <option value="">Any status</option>
+        {% for status in status_flow %}
+        <option value="{{ status }}" {{ 'selected' if filters.status == status }}>{{ status_labels.get(status, status) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <button class="btn btn-secondary" type="submit"><i data-lucide="filter"></i><span>Apply</span></button>
+    <a class="btn btn-ghost" href="{{ url_for('staff_dashboard') }}">Reset</a>
+  </div>
+</form>
+
+{% if workload %}
+<div class="card mb-4">
+  <div class="card-head">
+    <i data-lucide="users"></i>
+    <div class="grow">
+      <div class="card-title">Team workload</div>
+      <div class="card-hint">New complaints go to the staff member with the fewest open cases.</div>
+    </div>
+  </div>
+  <div class="grid grid-auto">
+    {% set busiest = (workload | map(attribute='open') | max) or 1 %}
+    {% for row in workload %}
+    <div>
+      <div class="flex-between mb-2">
+        <span class="small strong">{{ row.staff.username }}</span>
+        <span class="tiny muted">{{ row.open }} open</span>
+      </div>
+      <div class="bar">
+        <div class="bar-fill {{ 'is-low' if row.open == busiest and busiest > 2 else ('is-mid' if row.open > 1 else '') }}"
+             style="width: {{ (100 * row.open / busiest)|round(0) if busiest else 0 }}%"></div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="flex-between wrap mb-3">
+  <h2 class="section-title mt-0 mb-0"><i data-lucide="inbox"></i>{{ complaints|length }} complaint{{ '' if complaints|length == 1 else 's' }}</h2>
+</div>
+
+{% if complaints %}
+<div class="grid" style="gap:var(--sp-4)">
+  {% for complaint in complaints %}
+  <article class="card">
+    <div class="list-item-top">
+      <a class="strong" href="{{ url_for('view_complaint', cid=complaint.id) }}">#{{ complaint.id }}</a>
+      {{ priority_pill(complaint.priority) }}
+      {{ status_pill(complaint.status) }}
+      {% if complaint.category %}<span class="pill pill-neutral">{{ complaint.category }}</span>{% endif %}
+      {% if complaint.needs_review %}<span class="pill pill-warning"><i data-lucide="eye"></i>Needs review</span>{% endif %}
+      {% if complaint.needs_human %}<span class="pill pill-danger"><i data-lucide="shield-alert"></i>Escalated</span>{% endif %}
+      <span class="grow"></span>
+      {{ mode_badge(complaint.mode) }}
+    </div>
+
+    <p class="excerpt">{{ complaint.content }}</p>
+
+    <div class="meta">
+      <span><i data-lucide="user-round"></i> {{ complaint.student.username if complaint.student else 'Unknown student' }}</span>
+      <span><i data-lucide="clock"></i> {{ complaint.created_at.strftime('%d %b %Y, %H:%M') if complaint.created_at }}</span>
+      {% if complaint.confidence is not none %}<span>Confidence {{ ((complaint.confidence or 0) * 100)|round(0)|int }}%</span>{% endif %}
+      {% if complaint.sentiment %}<span>Sentiment: {{ complaint.sentiment }}</span>{% endif %}
+    </div>
+
+    <div class="flex-between wrap mt-4" style="gap:var(--sp-3)">
+      <form class="inline-form" method="post" action="{{ url_for('update_complaint_status', cid=complaint.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="field">
+          <label class="label" for="status-{{ complaint.id }}">Update status</label>
+          <select class="select" id="status-{{ complaint.id }}" name="status">
+            {% for status in status_flow %}
+            <option value="{{ status }}" {{ 'selected' if complaint.status == status }}>{{ status_labels.get(status, status) }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button class="btn btn-secondary" type="submit"><i data-lucide="check"></i><span>Save</span></button>
+      </form>
+
+      <a class="btn btn-ghost" href="{{ url_for('view_complaint', cid=complaint.id) }}">
+        <i data-lucide="git-branch"></i><span>Agent trace</span>
+      </a>
+    </div>
+
+    <div class="mt-4">
+      <details class="trace">
+        <summary>
+          <i data-lucide="sparkles"></i>
+          <span>AI draft reply</span>
+          {% if complaint.human_approved %}<span class="pill pill-success">Reply sent</span>{% endif %}
+          <i data-lucide="chevron-down" class="chev"></i>
+        </summary>
+        <div class="trace-body">
+          {% if complaint.needs_human and not current_user.is_admin %}
+          <div class="alert alert-danger">
+            <i data-lucide="shield-alert"></i>
+            <span>Escalated sensitive case — handle it in the <a href="{{ url_for('review_queue') }}">human review queue</a>.</span>
+          </div>
+          {% else %}
+          <form method="post" action="{{ url_for('send_reply', cid=complaint.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <label class="label" for="reply-{{ complaint.id }}">Edit before sending</label>
+            <textarea class="textarea" id="reply-{{ complaint.id }}" name="reply" rows="6" style="min-height:120px">{{ complaint.response or complaint.draft_reply or '' }}</textarea>
+            <p class="hint">Sending the reply sets the status to “In Progress” and marks it human-approved.</p>
+            <button class="btn btn-primary" type="submit"><i data-lucide="send"></i><span>Approve &amp; send</span></button>
+          </form>
+          {% endif %}
+        </div>
+      </details>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  {{ empty_state('inbox', 'Queue is clear', 'No complaints match these filters. New ones land here as soon as the agent routes them.') }}
+</div>
+{% endif %}
+{% endblock %}

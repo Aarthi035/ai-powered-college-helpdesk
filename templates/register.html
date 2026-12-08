@@ -1,0 +1,53 @@
+{% extends "auth_base.html" %}
+{% block title %}Create account{% endblock %}
+{% block brand_title %}Join the helpdesk in a minute.{% endblock %}
+
+{% block card %}
+  <h1 style="font-size:1.35rem">Create your account</h1>
+  <p class="muted small">Students raise complaints. Staff resolve the complaints routed to their department.</p>
+
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+    <div class="field">
+      <label class="label" for="username">Username</label>
+      <input class="input" id="username" name="username" type="text" autocomplete="username"
+             minlength="3" required autofocus placeholder="At least 3 characters" />
+    </div>
+
+    <div class="field">
+      <label class="label" for="password">Password</label>
+      <input class="input" id="password" name="password" type="password" autocomplete="new-password"
+             minlength="4" required placeholder="At least 4 characters" />
+      <p class="hint">Use a password you do not reuse elsewhere.</p>
+    </div>
+
+    <div class="field">
+      <label class="label" for="role">I am a</label>
+      <select class="select" id="role" name="role" data-role-select>
+        <option value="student">Student</option>
+        <option value="staff">Staff member</option>
+        <option value="admin">Administrator</option>
+      </select>
+    </div>
+
+    <div class="field" data-department-field hidden>
+      <label class="label" for="department">Department</label>
+      <select class="select" id="department" name="department">
+        <option value="">Choose a department…</option>
+        {% for department in departments %}
+        <option value="{{ department }}">{{ department }}</option>
+        {% endfor %}
+      </select>
+      <p class="hint">Required for staff and admin accounts — complaints are routed here.</p>
+    </div>
+
+    <button class="btn btn-primary btn-block" type="submit">
+      <i data-lucide="user-plus"></i><span>Create account</span>
+    </button>
+  </form>
+
+  <p class="auth-foot">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+{% endblock %}
+
+{% block scripts %}{% endblock %}

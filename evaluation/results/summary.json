@@ -1,0 +1,38 @@
+[
+  {
+    "configuration": "keyword_only",
+    "samples": 60,
+    "category_accuracy": 0.817,
+    "priority_accuracy": 0.967,
+    "escalation_recall": 1.0,
+    "escalation_precision": 1.0,
+    "escalation_accuracy": 1.0,
+    "avg_latency_ms": 0.0,
+    "retry_rate": 0.0,
+    "mode": "rules"
+  },
+  {
+    "configuration": "agent_llm",
+    "samples": 60,
+    "category_accuracy": 0.817,
+    "priority_accuracy": 0.967,
+    "escalation_recall": 1.0,
+    "escalation_precision": 1.0,
+    "escalation_accuracy": 1.0,
+    "avg_latency_ms": 101.0,
+    "retry_rate": 0.0,
+    "mode": "fallback"
+  },
+  {
+    "configuration": "agent_fallback",
+    "samples": 60,
+    "category_accuracy": 0.817,
+    "priority_accuracy": 0.967,
+    "escalation_recall": 1.0,
+    "escalation_precision": 1.0,
+    "escalation_accuracy": 1.0,
+    "avg_latency_ms": 64.5,
+    "retry_rate": 0.0,
+    "mode": "fallback"
+  }
+]

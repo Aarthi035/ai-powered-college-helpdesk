@@ -1,0 +1,28 @@
+# --- Web framework, auth, security ---
+Flask==3.1.3
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Flask-WTF==1.2.2
+WTForms==3.2.1
+Flask-Limiter==3.12
+
+# --- Configuration (secrets from the environment) ---
+python-dotenv==1.0.0
+
+# --- Agentic AI stack ---
+langgraph==1.1.4
+langchain-core==1.7.0
+langchain-openai==1.7.3
+openai==3.40.0
+pydantic==2.8.2
+
+# --- Local vector store for the policy RAG ---
+chromadb==1.5.5
+
+# --- Evaluation harness (CSV metrics + PNG charts) ---
+pandas==2.2.2
+matplotlib==3.9.2
+
+# --- Tests + production server ---
+pytest==8.4.2
+gunicorn==21.2.0

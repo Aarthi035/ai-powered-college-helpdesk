@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}New complaint{% endblock %}
+{% block page_title %}New complaint{% endblock %}
+{% block page_sub %}Describe the problem in your own words — there are no wrong answers.{% endblock %}
+
+{% block content %}
+<div class="grid grid-sidebar">
+  <form class="card" method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+    <div class="field">
+      <label class="label" for="content">What went wrong?</label>
+      <textarea class="textarea" id="content" name="content" maxlength="{{ max_chars }}" required
+                rows="10" autofocus
+                placeholder="Example: The hostel mess has not served dinner before 9pm for the past three days, so students who return from labs late go hungry."></textarea>
+      <div class="counter-row" data-counter-for="content">
+        <span>Include dates, locations and what you have already tried.</span>
+        <span><span data-counter-value>0</span> characters</span>
+      </div>
+    </div>
+
+    <div class="alert alert-info">
+      <i data-lucide="shield-check"></i>
+      <div>
+        <span class="strong">Your privacy:</span> phone numbers, email addresses and registration numbers
+        are redacted before any text is sent to the language model.
+      </div>
+    </div>
+
+    <button class="btn btn-primary" type="submit">
+      <i data-lucide="send"></i><span>Submit complaint</span>
+    </button>
+  </form>
+
+  <aside class="card">
+    <h2 class="mb-3">What happens next</h2>
+    <ol class="timeline">
+      <li class="is-current">
+        <div class="t-title">AI review</div>
+        <div class="t-meta">Triage agent sets the category, priority and confidence.</div>
+      </li>
+      <li>
+        <div class="t-title">Retrieval &amp; drafting</div>
+        <div class="t-meta">Similar past cases and the matching policy documents are pulled in as tools.</div>
+      </li>
+      <li>
+        <div class="t-title">Self-critique</div>
+        <div class="t-meta">A critic agent checks tone, correctness and policy fit, and can send it back for another pass.</div>
+      </li>
+      <li>
+        <div class="t-title">Assignment</div>
+        <div class="t-meta">The least busy staff member in the right department gets the case.</div>
+      </li>
+      <li>
+        <div class="t-title">Human review if sensitive</div>
+        <div class="t-meta">Harassment, ragging, health or safety issues always go to a person — never an auto-reply.</div>
+      </li>
+    </ol>
+    <hr class="divider" />
+    <p class="tiny muted mb-0">
+      Submissions are rate limited to protect the service. If the AI is unavailable, keyword rules still
+      classify your complaint and a staff member verifies it.
+    </p>
+  </aside>
+</div>
+{% endblock %}
